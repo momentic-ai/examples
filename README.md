@@ -9,7 +9,9 @@ shorthand.
 
 - Node.js 22.12 or later in the Node.js 22 line, or Node.js 24 or later
 - npm 10.9.2 or a compatible npm 10 release
-- A `MOMENTIC_API_KEY` for test execution and AI commands
+- A `MOMENTIC_API_KEY` for test execution and AI commands. If you don't have a
+  workspace, [sign up for Momentic](https://app.momentic.ai/signup). Then follow
+  the [API key setup guide](https://momentic.ai/docs/account/api-keys-and-team#api-keys).
 - An Android or iOS target for mobile tests, either in Momentic Cloud or on a
   local emulator
 
