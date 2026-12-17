@@ -59,7 +59,7 @@ and [Momentic CRM](https://momentic-demo-crm.vercel.app/).
 | [`add-products-to-cart.test.yaml`](web/add-products-to-cart.test.yaml) | Calls a shared module twice, changes quantity, and checks the cart subtotal |
 | [`search-and-cart-behavior.test.yaml`](web/search-and-cart-behavior.test.yaml) | Searches for a hoodie, opens the product, and checks the cart |
 | [`input-from-csv-test.test.yaml`](web/input-from-csv-test.test.yaml) | Declares input defaults and accepts rows from `data/inputs.csv` |
-| [`create-company.test.yaml`](web/create-company.test.yaml) | Uses a run assertion to check the initial company list and a step assertion to verify that Orbital Freight appears after submission |
+| [`create-company.test.yaml`](web/create-company.test.yaml) | Checks the initial list with a run assertion, fills and submits the form in one AI action, then verifies that Orbital Freight appears |
 | [`autoheal-test-authorship-demo.test.yaml`](web/autoheal-test-authorship-demo.test.yaml) | Intentionally fails so classification and triage have a test-authorship issue to inspect |
 | [`add-product-to-cart.module.yaml`](web/add-product-to-cart.module.yaml) | Reusable product search and add-to-cart module |
 
