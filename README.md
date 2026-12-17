@@ -71,6 +71,11 @@ npx momentic install-browsers chromium
 npx momentic run add-products-to-cart.test.yaml
 ```
 
+The CRM example uses [FFmpeg](https://ffmpeg.org/download.html) to check the
+run recording. Before running it or the full web suite, install FFmpeg
+(`brew install ffmpeg` on macOS or `sudo apt-get install ffmpeg` on Ubuntu)
+and verify that `ffmpeg -version` works.
+
 Run the normal web examples together. This excludes the intentional triage
 failure:
 

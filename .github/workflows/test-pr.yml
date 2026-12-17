@@ -26,6 +26,8 @@ jobs:
       - name: Install headless browsers for automation
         # Choose which browsers you want to install, see https://momentic.ai/docs/browsers
         run: npx momentic install-browsers chromium
+      - name: Install FFmpeg for run assertions
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Run tests
         run: npx momentic run --upload-results --exclude autoheal-test-authorship-demo
 
