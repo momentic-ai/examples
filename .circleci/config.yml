@@ -6,7 +6,7 @@ orbs:
 jobs:
   run-tests:
     docker:
-      # Ships Chromium's system packages, so installing browsers needs no apt downloads.
+      # Ships Chromium's system packages.
       - image: mcr.microsoft.com/playwright:v1.64.1-noble
     resource_class: large
     parallelism: 2
@@ -26,6 +26,9 @@ jobs:
           # apt keeps printing progress while stuck, so no_output_timeout alone never fires
           command: timeout 10m npx momentic install-browsers chromium
           no_output_timeout: 5m
+      - run:
+          name: Install FFmpeg for run assertions
+          command: apt-get update && apt-get install -y --no-install-recommends ffmpeg
       - run:
           name: Run tests
           command: |

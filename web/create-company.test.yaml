@@ -1,0 +1,26 @@
+fileType: momentic/test/v2
+id: sparkly-faraway-block-jumps-down
+version: 1.0.24
+url: https://momentic-demo-crm.vercel.app/
+description: Create a company in Momentic CRM and verify it appears in the Companies list
+runAssertions:
+  # Companies opens with the highest ARR first. Hooli leads the demo data at $900,000.
+  - Hooli is the first company listed when the Companies page opens
+steps:
+  - click: the Log in button
+  # The demo accepts any email and any password with at least six characters.
+  - fill:
+      text: demo@example.com
+      into: the Email input
+  - fill:
+      text: demo-only
+      into: the Password input
+  - click: the Sign in button
+  - assert: The dashboard is visible after signing in
+  - click: the Companies link in the left sidebar
+  # The demo stores companies in local storage, so each fresh browser starts with the same data.
+  - act: |
+      Click New company and enter Orbital Freight as the company name,
+      orbital.co as the domain, Logistics as the industry, and 120 as the
+      number of employees. Submit the form.
+  - assert: Orbital Freight appears in the Companies list

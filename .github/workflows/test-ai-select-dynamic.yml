@@ -85,6 +85,8 @@ jobs:
         run: npm --prefix .. ci
       - name: Install browser
         run: npx momentic install-browsers chromium
+      - name: Install FFmpeg for run assertions
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Run selected tests
         env:
           TEST_ARGS: ${{ matrix.testArgs }}

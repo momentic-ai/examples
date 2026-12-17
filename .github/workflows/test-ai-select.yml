@@ -49,6 +49,8 @@ jobs:
 
       - name: Install browser
         run: npx momentic install-browsers chromium
+      - name: Install FFmpeg for run assertions
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
 
       # Execution mode resolves the same diff range, then runs the selected subset.
       # If AI Select cannot produce a safe selection, `run --ai-select` falls open
