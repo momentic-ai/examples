@@ -16,7 +16,7 @@ jobs:
           path: ~/project
       - run:
           name: Install dependencies
-          command: npm --prefix ../ ci
+          command: npm --prefix ../ ci && npx qa install web
       # In case apt still refreshes its index: archive.ubuntu.com is often slow from cloud runners.
       - run:
           name: Use Azure's Ubuntu mirror
@@ -24,7 +24,7 @@ jobs:
       - run:
           name: Install Browsers
           # apt keeps printing progress while stuck, so no_output_timeout alone never fires
-          command: timeout 10m npx momentic install-browsers chromium
+          command: timeout 10m npx qa web install-browsers chromium
           no_output_timeout: 5m
       - run:
           name: Install FFmpeg for run assertions
@@ -32,7 +32,7 @@ jobs:
       - run:
           name: Run tests
           command: |
-            npx momentic run \
+            npx qa web run \
               --exclude autoheal-test-authorship-demo \
               --output-dir test-results/shard-${CIRCLE_NODE_INDEX} \
               --shard-index $(($CIRCLE_NODE_INDEX+1)) \
@@ -54,15 +54,15 @@ jobs:
           path: ~/project
       - run:
           name: Install dependencies
-          command: npm --prefix ../ ci
+          command: npm --prefix ../ ci && npx qa install web
       - attach_workspace:
           at: .
       - run:
           name: Merge test results
-          command: npx momentic results merge --output-dir test-results/merged test-results
+          command: npx qa web results merge --output-dir test-results/merged test-results
       - run:
           name: Upload test results
-          command: npx momentic results upload test-results/merged
+          command: npx qa web results upload test-results/merged
 
 workflows:
   UI_Tests:

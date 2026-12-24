@@ -1,0 +1,24 @@
+name: Set up qa
+description: Install the locked CLI and the runtime pack for this job
+inputs:
+  pack:
+    description: Runtime to install (web or mobile)
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24.15.0
+        cache: npm
+    - uses: actions/cache@v4
+      with:
+        path: ~/.momentic/packs/${{ inputs.pack }}
+        key: qa-${{ runner.os }}-${{ runner.arch }}-glibc-${{ inputs.pack }}-${{ hashFiles('package-lock.json') }}
+    - shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        PACK: ${{ inputs.pack }}
+      run: |
+        npm ci
+        npx qa install "$PACK"

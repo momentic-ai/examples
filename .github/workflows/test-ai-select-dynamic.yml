@@ -26,14 +26,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-qa
         with:
-          node-version: 24.15.0
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
+          pack: web
       - name: Install code-index tools
-        run: npx momentic install-codetools
+        run: npx qa web install-codetools
       - name: Restore code index
         uses: actions/cache@v4
         with:
@@ -46,7 +43,7 @@ jobs:
       - name: Select tests
         working-directory: web
         run: |
-          npx momentic ai select \
+          npx qa web ai select \
             --json \
             --budget 4 \
             --exclude autoheal-test-authorship-demo \
@@ -77,14 +74,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-qa
         with:
-          node-version: 24.15.0
-          cache: npm
-      - name: Install dependencies
-        run: npm --prefix .. ci
+          pack: web
       - name: Install browser
-        run: npx momentic install-browsers chromium
+        run: npx qa web install-browsers chromium
       - name: Install FFmpeg for run assertions
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Run selected tests
@@ -92,7 +86,7 @@ jobs:
           TEST_ARGS: ${{ matrix.testArgs }}
         run: |
           read -r -a SELECTED_TESTS <<< "$TEST_ARGS"
-          npx momentic run "${SELECTED_TESTS[@]}" \
+          npx qa web run "${SELECTED_TESTS[@]}" \
             --output-dir "test-results/shard-${{ matrix.shard }}"
       - name: Save test results
         if: always()
@@ -113,12 +107,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-qa
         with:
-          node-version: 24.15.0
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
+          pack: web
       - name: Download test results
         uses: actions/download-artifact@v4
         with:
@@ -126,6 +117,6 @@ jobs:
           pattern: ai-selected-test-results-*
           merge-multiple: true
       - name: Merge test results
-        run: npx momentic results merge --output-dir test-results/merged test-results
+        run: npx qa web results merge --output-dir test-results/merged test-results
       - name: Upload test results
-        run: npx momentic results upload test-results/merged
+        run: npx qa web results upload test-results/merged

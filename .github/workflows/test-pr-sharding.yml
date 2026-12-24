@@ -25,19 +25,16 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-qa
         with:
-          node-version: 24.15.0
-          cache: "npm"
-      - name: Install dependencies
-        run: npm --prefix ../ ci
+          pack: web
       - name: Install headless browsers for automation
         # Choose which browsers you want to install, see https://momentic.ai/docs/browsers
-        run: npx momentic install-browsers chromium
+        run: npx qa web install-browsers chromium
       - name: Install FFmpeg for run assertions
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - run: |
-          npx momentic run \
+          npx qa web run \
             --exclude autoheal-test-authorship-demo \
             --output-dir test-results/shard-${{ matrix.shardIndex }} \
             --shard-index ${{ matrix.shardIndex }} \
@@ -60,12 +57,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-qa
         with:
-          node-version: 24.15.0
-          cache: "npm"
-      - name: Install dependencies
-        run: npm ci
+          pack: web
       - name: Download all test results artifacts
         uses: actions/download-artifact@v4
         with:
@@ -73,6 +67,6 @@ jobs:
           pattern: test-results-*
           merge-multiple: true
       - name: Merge test results
-        run: npx momentic results merge --output-dir test-results/merged test-results
+        run: npx qa web results merge --output-dir test-results/merged test-results
       - name: Upload test results to Momentic
-        run: npx momentic results upload test-results/merged
+        run: npx qa web results upload test-results/merged

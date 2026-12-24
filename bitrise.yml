@@ -25,6 +25,7 @@ workflows:
                 set -euxo pipefail
 
                 npm ci
+                npx qa install mobile
       - script@1:
           title: Run iOS tests
           inputs:
@@ -33,4 +34,4 @@ workflows:
                 set -euxo pipefail
 
                 cd ios
-                npx momentic-mobile run --upload-results
+                npx qa mobile run --upload-results

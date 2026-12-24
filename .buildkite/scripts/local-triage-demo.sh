@@ -9,12 +9,13 @@ RESULTS_DIR="test-results/triage-demo"
 cd "$ROOT_DIR"
 
 npm ci
+npx qa install web
 
 cd web
 
-npx momentic install-browsers chromium
-npx momentic run autoheal-test-authorship-demo.test.yaml \
+npx qa web install-browsers chromium
+npx qa web run autoheal-test-authorship-demo.test.yaml \
   --output-dir "$RESULTS_DIR"
 
-npx momentic ai triage "$RESULTS_DIR" \
+npx qa web ai triage "$RESULTS_DIR" \
   --timeout-minutes "${MOMENTIC_TRIAGE_TIMEOUT_MINUTES:-10}"

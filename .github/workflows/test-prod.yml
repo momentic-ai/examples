@@ -19,14 +19,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-qa
         with:
-          node-version: 24.15.0
-          cache: "npm"
-      - name: Install dependencies
-        run: npm --prefix ../ ci
+          pack: web
       - name: Queue remote test runs
-        run: npx momentic queue tests add-products-to-cart search-and-cart-behavior
+        run: npx qa web queue tests add-products-to-cart search-and-cart-behavior
 
   run-android-tests:
     name: Run android tests
@@ -38,12 +35,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-qa
         with:
-          node-version: 24.15.0
-          cache: "npm"
-      - name: Install dependencies
-        run: npm --prefix ../ ci
+          pack: mobile
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
@@ -52,4 +46,4 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
       - name: Run tests
-        run: npx momentic-mobile run
+        run: npx qa mobile run

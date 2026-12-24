@@ -23,14 +23,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-qa
         with:
-          node-version: 24.15.0
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
+          pack: web
       - name: Install code-index tools
-        run: npx momentic install-codetools
+        run: npx qa web install-codetools
       - name: Restore code index
         uses: actions/cache@v4
         with:
@@ -45,10 +42,10 @@ jobs:
       # event's before SHA..HEAD so the selection covers only commits in that push.
       - name: Preview selected tests
         working-directory: web
-        run: npx momentic ai select --json --exclude autoheal-test-authorship-demo
+        run: npx qa web ai select --json --exclude autoheal-test-authorship-demo
 
       - name: Install browser
-        run: npx momentic install-browsers chromium
+        run: npx qa web install-browsers chromium
       - name: Install FFmpeg for run assertions
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
 
@@ -57,9 +54,9 @@ jobs:
       # and runs the full in-scope test set instead.
       - name: Run selected tests
         working-directory: web
-        run: npx momentic run --ai-select --exclude autoheal-test-authorship-demo
+        run: npx qa web run --ai-select --exclude autoheal-test-authorship-demo
       # A valid zero-test selection creates no runs directory, so there is nothing to upload.
       - name: Upload test results
         if: ${{ always() && hashFiles('web/test-results/runs/**') != '' }}
         working-directory: web
-        run: npx momentic results upload
+        run: npx qa web results upload
