@@ -315,5 +315,7 @@ npx qa report SESSION_ID
 | [`.buildkite/triage-demo.yml`](.buildkite/triage-demo.yml) | Buildkite classification and triage |
 | [`bitrise.yml`](bitrise.yml) | Bitrise mobile test execution |
 
-CI installs dependencies from the repository root and runs the pinned `qa` CLI
-with plain `npx`.
+The [shared GitHub Actions setup](.github/actions/setup-qa/action.yml) runs
+`npm ci` at the repository root and installs the pack each job needs. It caches
+only that pack, not the credentials in `~/.momentic`. Web jobs that run tests
+install Chromium separately.
