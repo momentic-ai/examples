@@ -27,7 +27,6 @@ jobs:
       - uses: ./.github/actions/setup-qa
         with:
           pack: web
-        working-directory: .
 
       - name: Install headless browsers for automation
         run: npx qa web install-browsers chromium
