@@ -1,8 +1,8 @@
 # Momentic examples
 
 This repository contains working Momentic setups for web, Android, iOS,
-multi-project workspaces, and common CI systems. Every project uses the CLI
-versions pinned in the root [`package.json`](package.json), V2 test files, and AI Action V3
+multi-project workspaces, and common CI systems. Every project uses the `qa`
+version pinned in the root [`package.json`](package.json), V2 test files, and AI Action V3
 shorthand.
 
 ## Prerequisites
@@ -15,19 +15,22 @@ shorthand.
 - An Android or iOS target for mobile tests, either in Momentic Cloud or on a
   local emulator
 
-Install every CLI from the repository root:
+Install the CLI and both runtime packs from the repository root:
 
 ```bash
 npm ci
+npx qa install web
+npx qa install mobile
 ```
 
-The root package installs:
+You can skip a pack if you don't need it. The first command that uses a missing
+pack downloads it automatically.
 
-| Package | Purpose |
+| Command | Purpose |
 | --- | --- |
-| `momentic` | Run, lint, select, classify, and triage web tests |
-| `momentic-mobile` | Run and lint Android and iOS tests |
-| `qa` | Start and manage Mo QA sessions |
+| `npx qa web` | Run, lint, select, classify, and triage web tests |
+| `npx qa mobile` | Run and lint Android and iOS tests |
+| `npx qa start` | Start a Mo QA session |
 
 Set your API key before running tests:
 
@@ -67,8 +70,8 @@ Install Chromium once, then run a web test:
 
 ```bash
 cd web
-npx momentic install-browsers chromium
-npx momentic run add-products-to-cart.test.yaml
+npx qa web install-browsers chromium
+npx qa web run add-products-to-cart.test.yaml
 ```
 
 The CRM example uses [FFmpeg](https://ffmpeg.org/download.html) to check the
@@ -80,13 +83,13 @@ Run the normal web examples together. This excludes the intentional triage
 failure:
 
 ```bash
-npx momentic run --exclude autoheal-test-authorship-demo
+npx qa web run --exclude autoheal-test-authorship-demo
 ```
 
 Run the CSV example with the included fixture:
 
 ```bash
-npx momentic run --input-csv data/inputs.csv input-from-csv-test.test.yaml
+npx qa web run --input-csv data/inputs.csv input-from-csv-test.test.yaml
 ```
 
 The CSV headers match the test parameters:
@@ -108,13 +111,13 @@ Run a test on the mobile target configured for your Momentic account:
 
 ```bash
 cd android
-npx momentic-mobile run android-contacts.test.yaml
+npx qa mobile run android-contacts.test.yaml
 ```
 
 Run the Google Maps example:
 
 ```bash
-npx momentic-mobile run android-google-maps.test.yaml
+npx qa mobile run android-google-maps.test.yaml
 ```
 
 The Google Maps test uses the `google-maps` asset channel and the `latest` tag.
@@ -125,7 +128,7 @@ For a local Android Virtual Device (AVD), provide its ID and an APK when the
 test needs an app that is not already installed:
 
 ```bash
-npx momentic-mobile run android-google-maps.test.yaml \
+npx qa mobile run android-google-maps.test.yaml \
   --local-avd-id Pixel_8_API_35 \
   --local-apk-path /absolute/path/to/app.apk
 ```
@@ -140,14 +143,14 @@ Run the Dime example on the mobile target configured for your Momentic account:
 
 ```bash
 cd ios
-npx momentic-mobile run dime-app.test.yaml
+npx qa mobile run dime-app.test.yaml
 ```
 
 The Dime test uses the `dime` asset channel. For a local simulator, provide a
 device type, runtime, and app path:
 
 ```bash
-npx momentic-mobile run dime-app.test.yaml \
+npx qa mobile run dime-app.test.yaml \
   --local-ios-device-type "iPhone 16 Pro" \
   --local-ios-version 26.4 \
   --local-app-path /absolute/path/to/Dime.app
@@ -168,27 +171,27 @@ Install Chromium from the workspace, then run each project:
 
 ```bash
 cd multi-project-workspace
-npx momentic install-browsers chromium
+npx qa web install-browsers chromium
 ```
 
 Run the marketing project by name:
 
 ```bash
 VAR_FROM_SHELL=test-var-from-shell \
-  npx momentic run -f marketing
+  npx qa web run -f marketing
 ```
 
 Run the QA project with an explicit config:
 
 ```bash
-npx momentic run -c qa/momentic.config.yaml
+npx qa web run -c qa/momentic.config.yaml
 ```
 
 Run the dashboard project from its directory:
 
 ```bash
 cd apps/dashboard
-npx momentic run
+npx qa web run
 ```
 
 ## AI test selection
@@ -199,13 +202,13 @@ the change. Fetch the base branch history before running it locally:
 ```bash
 git fetch origin main
 cd web
-npx momentic ai select --base origin/main
+npx qa web ai select --base origin/main
 ```
 
 To select and run tests in one command:
 
 ```bash
-npx momentic run --ai-select --exclude autoheal-test-authorship-demo
+npx qa web run --ai-select --exclude autoheal-test-authorship-demo
 ```
 
 The examples include two GitHub Actions implementations:
@@ -224,14 +227,14 @@ test-authorship failure and save its artifacts:
 
 ```bash
 cd web
-npx momentic run autoheal-test-authorship-demo.test.yaml \
+npx qa web run autoheal-test-authorship-demo.test.yaml \
   --output-dir test-results/triage-demo
 ```
 
 Run triage against those artifacts:
 
 ```bash
-npx momentic ai triage test-results/triage-demo
+npx qa web ai triage test-results/triage-demo
 ```
 
 The Buildkite example wraps these commands in
@@ -247,7 +250,7 @@ Run one half of the web suite:
 
 ```bash
 cd web
-npx momentic run \
+npx qa web run \
   --exclude autoheal-test-authorship-demo \
   --shard-index 1 \
   --shard-count 2 \
@@ -258,9 +261,9 @@ Run the second half by changing both `1` values to `2`. Merge the completed
 result directories from the `web` directory:
 
 ```bash
-npx momentic results merge test-results \
+npx qa web results merge test-results \
   --output-dir test-results/merged
-npx momentic results upload test-results/merged
+npx qa web results upload test-results/merged
 ```
 
 The `test-pr-sharding.yml` workflow runs both shards as a matrix, downloads
@@ -312,5 +315,7 @@ npx qa report SESSION_ID
 | [`.buildkite/triage-demo.yml`](.buildkite/triage-demo.yml) | Buildkite classification and triage |
 | [`bitrise.yml`](bitrise.yml) | Bitrise mobile test execution |
 
-CI installs dependencies from the repository root and invokes the pinned CLIs
-with plain `npx`.
+The [shared GitHub Actions setup](.github/actions/setup-qa/action.yml) runs
+`npm ci` at the repository root and installs the pack each job needs. It caches
+only that pack, not the credentials in `~/.momentic`. Web jobs that run tests
+install Chromium separately.

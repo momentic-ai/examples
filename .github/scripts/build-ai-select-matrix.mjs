@@ -12,7 +12,7 @@ if (!selectionPath || !projectDirectory) {
 }
 
 /**
- * Converts standalone `momentic ai select --json` output into a GitHub Actions
+ * Converts `qa web ai select --json` output into a GitHub Actions
  * matrix. A safe fallback runs every candidate, while an empty valid selection
  * skips the runner job.
  */

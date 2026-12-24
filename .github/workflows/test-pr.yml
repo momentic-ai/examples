@@ -17,19 +17,16 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-qa
         with:
-          node-version: 24.15.0
-          cache: "npm"
-      - name: Install dependencies
-        run: npm --prefix ../ ci
+          pack: web
       - name: Install headless browsers for automation
         # Choose which browsers you want to install, see https://momentic.ai/docs/browsers
-        run: npx momentic install-browsers chromium
+        run: npx qa web install-browsers chromium
       - name: Install FFmpeg for run assertions
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Run tests
-        run: npx momentic run --upload-results --exclude autoheal-test-authorship-demo
+        run: npx qa web run --upload-results --exclude autoheal-test-authorship-demo
 
   run-android-tests:
     name: Run android tests
@@ -41,12 +38,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-qa
         with:
-          node-version: 24.15.0
-          cache: "npm"
-      - name: Install dependencies
-        run: npm --prefix ../ ci
+          pack: mobile
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
@@ -55,4 +49,4 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
       - name: Run tests
-        run: npx momentic-mobile run --upload-results
+        run: npx qa mobile run --upload-results

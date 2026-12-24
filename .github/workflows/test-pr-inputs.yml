@@ -20,14 +20,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-qa
         with:
-          node-version: 24.15.0
-          cache: "npm"
-      - name: Install dependencies
-        run: npm --prefix ../ ci
+          pack: web
       - name: Install headless browsers for automation
         # Choose which browsers you want to install, see https://momentic.ai/docs/browsers
-        run: npx momentic install-browsers chromium
+        run: npx qa web install-browsers chromium
       - name: Run tests
-        run: npx momentic run --upload-results --input-csv data/inputs.csv input-from-csv-test.test.yaml
+        run: npx qa web run --upload-results --input-csv data/inputs.csv input-from-csv-test.test.yaml
