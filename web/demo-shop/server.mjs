@@ -1,5 +1,7 @@
 import { createServer } from "node:http";
 
+import { sendReceipt } from "./receipt.mjs";
+
 const PRODUCTS = [
   { id: "mug", name: "Mug", price: 1200 },
   { id: "tote", name: "Tote bag", price: 2500 },
@@ -23,7 +25,10 @@ function readOrder(form) {
     0,
   );
   const email = (form.get("email") || "").trim();
-  return { items, email, subtotal, total: subtotal };
+  const code = (form.get("code") || "").trim().toUpperCase();
+  const discount = code === "SAVE10" ? Math.round(subtotal * 0.1) : 0;
+  const total = subtotal - discount;
+  return { items, email, code, subtotal, discount, total };
 }
 
 const shop = (error = "") =>
@@ -31,6 +36,7 @@ const shop = (error = "") =>
     "Demo shop",
     `<p role="alert">${error}</p><form method="post" action="/order">
 ${PRODUCTS.map((p) => `<label>${p.name} (${money(p.price)}) <input type="number" min="0" max="99" name="${p.id}" value="0"></label>`).join("\n")}
+<label>Discount code <input name="code"></label>
 <label>Email <input type="email" name="email" required></label>
 <button>Place order</button></form>`,
   );
@@ -39,6 +45,7 @@ const confirmation = (order) =>
   page(
     "Order placed",
     `<ul>${order.items.map((i) => `<li>${i.quantity} × ${i.name}: ${money(i.price * i.quantity)}</li>`).join("")}</ul>
+${order.discount ? `<p>Discount: -${money(order.discount)}</p>` : ""}
 <p>Total: <strong>${money(order.total)}</strong></p>
 <p><a href="/">Back to shop</a></p>`,
   );
@@ -55,6 +62,10 @@ const server = createServer(async (request, response) => {
     if (order.items.length === 0) {
       return send(400, shop("Add at least one item."));
     }
+    if (order.code && !order.discount) {
+      return send(400, shop("That discount code is not valid."));
+    }
+    await sendReceipt(order);
     return send(200, confirmation(order));
   }
   if (request.url === "/") return send(200, shop());
